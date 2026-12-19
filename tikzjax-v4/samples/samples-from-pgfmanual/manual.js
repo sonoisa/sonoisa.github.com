@@ -18,7 +18,7 @@ async function renderTeX(source, display) {
   const math = await MathJax.tex2svgPromise('{' + source + '\n}', {display});
   const error = math.querySelector('[data-mjx-error], [data-mml-node="merror"]');
   if (error) {
-    throw new Error(error.getAttribute('data-mjx-error') || 'この例を描画できませんでした。');
+    throw new Error(error.getAttribute('data-mjx-error') || 'Could not render this example.');
   }
   return math;
 }
@@ -38,7 +38,7 @@ async function renderInline(input) {
       } catch (error) {
         const notice = document.createElement('span');
         notice.className = 'inline-error';
-        notice.textContent = '［描画エラー　' + (error.message || error) + '］';
+        notice.textContent = '[Rendering error · ' + (error.message || error) + ']';
         result.append(notice);
       }
     }
@@ -48,13 +48,13 @@ async function renderInline(input) {
 
 async function renderExamples() {
   try {
-    if (!MathJax.startup.promise) throw new Error('MathJax を CDN から読み込めませんでした。');
+    if (!MathJax.startup.promise) throw new Error('Could not load MathJax from the CDN.');
     await MathJax.startup.promise;
-    if (!MathJax.tex2svgPromise) throw new Error('SVG 出力を初期化できませんでした。');
+    if (!MathJax.tex2svgPromise) throw new Error('Could not initialize SVG output.');
     // With automatic typesetting off, install the SVG and Explorer styles explicitly.
     MathJax.startup.document.updateDocument();
   } catch (error) {
-    showLoadError('描画を開始できませんでした。' + (error.message || error));
+    showLoadError('Could not start rendering. ' + (error.message || error));
     return;
   } finally {
     clearTimeout(startupTimer);
@@ -70,7 +70,7 @@ async function renderExamples() {
       output.classList.toggle('inline-picture', Boolean(inline));
       output.replaceChildren(result);
     } catch (error) {
-      output.textContent = '描画エラー　' + (error.message || error);
+      output.textContent = 'Rendering error · ' + (error.message || error);
     }
   }
 }
@@ -78,7 +78,7 @@ async function renderExamples() {
 let startupTimer;
 document.addEventListener('DOMContentLoaded', () => {
   startupTimer = setTimeout(() => {
-    showLoadError('初期化が完了していません。MathJax の CDN と ../../build/tikz.js の読み込みを確認してください。');
+    showLoadError('Initialization is taking longer than expected. Check that MathJax loaded from the CDN and that ../../build/tikz.js loaded successfully.');
   }, 15000);
 });
 window.addEventListener('load', renderExamples, {once: true});
